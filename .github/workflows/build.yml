@@ -10,8 +10,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Dar permisos a los scripts
-        run: find . -name '*.sh' -not -path './.git/*' -exec chmod +x {} +
+      - name: Dar permisos de ejecucion
+        run: |
+          git config core.fileMode false
+          git submodule foreach --recursive 'git config core.fileMode false'
+          chmod -R a+x .
       - run: docker/run.sh scripts/setup-toolchain.sh
       - run: docker/run.sh scripts/build-mesa.sh
       - run: docker/run.sh scripts/build-eden.sh
