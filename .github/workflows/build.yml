@@ -1,0 +1,20 @@
+name: build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Liberar disco
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: docker/run.sh scripts/setup-toolchain.sh
+      - run: docker/run.sh scripts/build-mesa.sh
+      - run: docker/run.sh scripts/build-eden.sh
+      - run: docker/run.sh scripts/package-eden.sh 0.1.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ps4-switch-emu-pkg
+          path: out/
